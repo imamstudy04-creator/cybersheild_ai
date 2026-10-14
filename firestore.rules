@@ -1,0 +1,69 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Health check collection for connection testing
+    match /test/{docId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    // User profiles
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create, update: if isOwner(userId) && isValidId(userId);
+      allow delete: if false;
+    }
+
+    // Incidents
+    match /incidents/{incidentId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(incidentId);
+      allow update: if isSignedIn() && isValidId(incidentId);
+      allow delete: if isSignedIn() && isValidId(incidentId);
+    }
+
+    // SOC Alerts
+    match /alerts/{alertId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(alertId);
+      allow update: if isSignedIn() && isValidId(alertId);
+      allow delete: if isSignedIn() && isValidId(alertId);
+    }
+
+    // Phishing Analyses
+    match /phishing_analyses/{analysisId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(analysisId);
+      allow update: if isSignedIn() && isValidId(analysisId);
+      allow delete: if isSignedIn() && isValidId(analysisId);
+    }
+
+    // Forensic Evidence Vault
+    match /evidence_items/{evidenceId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(evidenceId);
+      allow update: if isSignedIn() && isValidId(evidenceId);
+      allow delete: if isSignedIn() && isValidId(evidenceId);
+    }
+  }
+}

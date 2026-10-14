@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered security analyst or responder profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 256 },
+        "displayName": { "type": "string", "maxLength": 128 },
+        "photoURL": { "type": "string", "maxLength": 1024 },
+        "role": { "type": "string", "maxLength": 64 },
+        "lastLogin": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "email"]
+    },
+    "Incident": {
+      "title": "Incident",
+      "description": "Incident response investigation case record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 256 },
+        "severity": { "type": "string", "enum": ["critical", "high", "medium", "low"] },
+        "category": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["new", "investigating", "containment", "resolved", "closed"] },
+        "assignedInvestigator": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "maxLength": 4096 },
+        "affectedAssets": { "type": "string", "maxLength": 512 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "title", "severity", "status", "userId"]
+    },
+    "Alert": {
+      "title": "Alert",
+      "description": "SOC security alert record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 256 },
+        "severity": { "type": "string", "enum": ["critical", "high", "medium", "low"] },
+        "sourceIp": { "type": "string", "maxLength": 64 },
+        "destIp": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "maxLength": 64 },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "assignedAnalyst": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["open", "investigating", "acknowledged", "resolved", "dismissed"] },
+        "description": { "type": "string", "maxLength": 2048 },
+        "userId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "title", "severity", "status"]
+    },
+    "PhishingAnalysis": {
+      "title": "PhishingAnalysis",
+      "description": "AI phishing inspection scan result",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "sender": { "type": "string", "maxLength": 256 },
+        "subject": { "type": "string", "maxLength": 256 },
+        "riskScore": { "type": "string", "maxLength": 8 },
+        "riskClassification": { "type": "string", "enum": ["malicious", "suspicious", "safe", "inconclusive"] },
+        "confidence": { "type": "string", "maxLength": 16 },
+        "aiExplanation": { "type": "string", "maxLength": 4096 },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "sender", "riskClassification", "userId"]
+    },
+    "EvidenceItem": {
+      "title": "EvidenceItem",
+      "description": "Forensic evidence chain-of-custody item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "filename": { "type": "string", "maxLength": 256 },
+        "fileType": { "type": "string", "maxLength": 64 },
+        "fileSize": { "type": "string", "maxLength": 32 },
+        "sha256Hash": { "type": "string", "maxLength": 128 },
+        "collectionTimestamp": { "type": "string", "maxLength": 64 },
+        "collector": { "type": "string", "maxLength": 128 },
+        "linkedIncidentId": { "type": "string", "maxLength": 64 },
+        "verificationStatus": { "type": "string", "enum": ["verified", "pending", "mismatch"] },
+        "userId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "filename", "sha256Hash", "userId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profiles for authenticated analysts"
+    },
+    "/incidents/{incidentId}": {
+      "schema": "Incident",
+      "description": "Incident response case tracking"
+    },
+    "/alerts/{alertId}": {
+      "schema": "Alert",
+      "description": "SOC real-time alert data"
+    },
+    "/phishing_analyses/{analysisId}": {
+      "schema": "PhishingAnalysis",
+      "description": "Historical email and URL phishing scans"
+    },
+    "/evidence_items/{evidenceId}": {
+      "schema": "EvidenceItem",
+      "description": "Forensic vault evidence files and chain-of-custody"
+    }
+  }
+}

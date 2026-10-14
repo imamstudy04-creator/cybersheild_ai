@@ -1,0 +1,6 @@
+{
+  "name": "CyberShield AI — Unified Cybersecurity Dashboard",
+  "description": "Enterprise unified cybersecurity dashboard combining SOC Operations, AI-Powered Phishing Detection, and Digital Forensics & Incident Response (DFIR).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
